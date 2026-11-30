@@ -7,6 +7,8 @@ description: "A reusable job application workflow for Codex and other AI agents.
 
 JobHuntBot is a job application operating workflow for AI agents. It helps users turn job searching into a repeatable system: profile, dashboard, screening rules, resume strategy, application execution, blocker triage, and follow-up.
 
+Read `references/conversation-workflow.md` when starting or resuming work. Use the current AI conversation for decisions and the standalone dashboard for tracking; no separate agent workbench or background runner is required.
+
 ## Core Contract 
 
 Optimize for truthful, traceable, interview-generating applications, not blind volume.
@@ -64,6 +66,10 @@ This is a research/prioritization rule. Once the user authorizes filling a targe
 
 Compare multiple genuine matches at the company when available before filling. Present exact title/ID, team, city, official URL, eligibility, concrete experience evidence and gaps, work arrangements, career/business context, compensation basis and recommended resume. Report fewer matches honestly rather than padding with unrelated roles. Label facts, inferences and unknowns, following `references/lead-discovery.md`.
 
+Before asking the user to choose a role, display the comparison in the conversation or a visible dashboard panel: clickable official detail links, explicit recommendation order, why each role ranks there, supporting candidate evidence, material gaps and the suggested resume. A list of names, a “recommended” option, hidden JSON or a file the user was never shown does not satisfy this step. Separate suitable directions, conditional alternatives and exclusions; a ranking is a review priority, not a claim of eligibility. State coverage limits and unknown salary or application limits.
+
+Do not start role-specific materials or form work until the user has reviewed that comparison and confirmed the role/resume pair, unless the user explicitly authorizes a bounded local draft while the comparison is incomplete. Preserve unresolved eligibility and limits; such a draft does not authorize uploads or submissions. Preserve an applicable informed choice without repeatedly asking. If the user pauses or challenges an incomplete comparison, preserve the prior choice as history and reopen the decision after presenting the missing evidence. Never preselect the top-ranked role on the user's behalf.
+
 If a company limits applicants to one or two total submissions in the cycle, say so before the user picks. Present the role, city and recommended resume together when the choice is still open. Reuse an approved pairing or explicitly delegated selection; do not re-ask during filling or resuming. A routing recommendation alone does not authorize an application.
 
 ### 5. Match Experience to the Role
@@ -88,8 +94,8 @@ Whenever a resume is created or tailored for a posting, treat these as acceptanc
 - Select the internships and projects that best support the JD from the candidate's verified experience inventory; preserve the chosen entries' material facts and avoid repetitive evidence.
 - Write every internship and project entry using STAR. Across the entry's bullets, make the situation/task, the candidate's specific actions, and the result explicit. Do not invent a result or metric; if the source material cannot support a complete STAR account, obtain the missing fact or use an honest qualitative outcome.
 - Sort education, internships, and projects independently in reverse chronological order. An ongoing entry comes first; otherwise compare end date, then start date when end dates tie. Do not reorder these sections by JD relevance.
-- Deliver a PDF that is exactly one page and visually fills that page without overflow or a conspicuously empty bottom area. Iterate on wording, the number and length of non-duplicative bullets, spacing, and readable typography; do not omit material information merely to fit or repeat content merely to fill space.
-- Render the final PDF, verify that its page count is exactly one, and inspect the rendered page before considering the tailored resume complete.
+- Follow the user's requested resume length and established format. When a one-page resume is requested, fit it without overflow or a conspicuously empty bottom area, while preserving material facts and readable typography. Do not repeat content merely to fill space.
+- Render the final PDF, verify the requested page count, and inspect all rendered pages for clipping, overlap and readability before considering the tailored resume complete.
 
 Never fabricate experience, credentials, degrees, employers, dates, work authorization, or portfolio artifacts.
 
@@ -135,7 +141,7 @@ For the bundled CSV dashboard, use `dashboard/csv-store.js` snapshot reads and a
 
 ### 10. Learn From Blockers
 
-After each run, summarize blockers and convert repeated issues into rules. JobHuntBot should improve through use: address matching, dropdown handling, resume upload checks, account/session checks, and ATS-specific lessons belong in the dashboard and rules.
+After each run, summarize unresolved blockers by scope, saved and unsaved sections, uninspected pages and the exact resume point. Follow `references/conversation-workflow.md` for incremental recovery and bounded workflow improvements. Reproduce failures with synthetic cases, preserve failed evidence, repair the smallest responsible rule or implementation, and rerun the relevant checks. Do not reactivate a retired workbench or resume an application as a side effect of fixing the workflow.
 
 ## Safety
 

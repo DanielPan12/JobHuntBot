@@ -21,3 +21,16 @@ playwright-report/
 .playwright-mcp/
 .DS_Store
 Thumbs.db
+.agent/
+__pycache__/
+*.pyc
+
+# Retired local workbench drafts are retained locally, not shipped.
+/agent/
+/vendor/
+/dashboard/agent.html
+/dashboard/agent.js
+/dashboard/agent.css
+/dashboard/tests/agent-ui.test.js
+/references/local-agent-workflow.md
+/scripts/setup-local.ps1

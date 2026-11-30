@@ -192,7 +192,7 @@
   <div id="connect-screen">
     <h2 id="connect-title">正在读取数据…</h2>
     <p id="connect-desc">从同目录下的 job_pool.csv 等文件读取最新数据。</p>
-    <p class="warn" id="connect-warn"></p>
+    <p class="warn" id="connect-warn" role="alert"></p>
   </div>
 
   <div id="app" class="hidden">
@@ -407,9 +407,18 @@
   // ---------- data ----------
   const data = { jobPool: [], appLog: [], followUp: [], blockerQueue: [], companyCategories: {} };
 
+  async function dataResponseError(response, label) {
+    let reason = '';
+    try {
+      const body = await response.json();
+      if (typeof body?.error === 'string') reason = body.error.trim();
+    } catch (_) { /* Non-JSON failures retain the HTTP fallback. */ }
+    return new Error(label + ' (HTTP ' + response.status + ')' + (reason ? '：' + reason : ''));
+  }
+
   async function readCSVFile(name) {
     const res = await fetch('./' + name + '?t=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) throw new Error(name + ' 读取失败 (HTTP ' + res.status + ')');
+    if (!res.ok) throw await dataResponseError(res, name + ' 读取失败');
     const text = await res.text();
     try { return parseCSV(text); }
     catch (error) { throw new Error(name + ' 数据格式错误：' + error.message); }
@@ -417,9 +426,10 @@
 
   async function loadAll() {
     const warnEl = document.getElementById('connect-warn');
+    warnEl.textContent = '';
     try {
       const categoryResponse = await fetch('./company_categories.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!categoryResponse.ok) throw new Error('公司分类读取失败 (HTTP ' + categoryResponse.status + ')');
+      if (!categoryResponse.ok) throw await dataResponseError(categoryResponse, '公司分类读取失败');
       data.companyCategories = (await categoryResponse.json()).companies;
       if (!data.companyCategories || typeof data.companyCategories !== 'object') throw new Error('公司分类数据格式错误');
       data.jobPool = await readCSVFile('job_pool.csv');
@@ -432,9 +442,14 @@
       // Row position in follow_up.csv (excluding header) — needed to edit/delete a calendar event.
       data.followUp.forEach((r, i) => { r.__rowIndex = i; });
     } catch (e) {
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('connect-screen').classList.remove('hidden');
+      document.getElementById('refresh-btn').classList.remove('hidden');
+      document.getElementById('last-updated').textContent = '';
+      document.querySelectorAll('.tile .value').forEach(value => { value.textContent = '–'; });
       document.getElementById('connect-title').textContent = '读取数据失败';
-      document.getElementById('connect-desc').textContent = '';
-      warnEl.textContent = e.message + '——请确认是通过本地服务器打开的（双击"启动仪表盘.bat"），而不是直接双击 dashboard.html。';
+      document.getElementById('connect-desc').textContent = '数据尚未成功加载，当前不显示统计。';
+      warnEl.textContent = e.message + '——请双击"Start-Dashboard.cmd 或 dashboard/start-dashboard.sh"直接打开看板，再点击刷新重试。';
       return;
     }
     document.getElementById('last-updated').textContent =
@@ -479,7 +494,7 @@
   // 短语里同时含"已开放"和"未开"）会大量误判，本质上是不可靠的、看起来像是
   // "固定不动"（因为猜错的结果不会随人工验证结论的变化而变化）。已改为直接读取
   // job_pool.csv 的结构化列 cohort_match_status（Yes/Unclear/No），这一列由
-  // 每轮官网复查后人工/Claude 显式判定并写入，不再靠猜——数据一变，这里跟着变。
+  // 每轮官网复查后当前 AI 助手 显式判定并写入，不再靠猜——数据一变，这里跟着变。
   function isCycleOpen(row) {
     return row.cohort_match_status === 'Yes';
   }

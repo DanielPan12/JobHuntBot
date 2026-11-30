@@ -1,0 +1,14 @@
+{
+  "name": "jobhuntbot-dashboard",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Conversation-led job search workflow with a zero-dependency local dashboard",
+  "scripts": {
+    "start": "node dashboard/start.js",
+    "test": "node --test dashboard/tests/*.test.js scripts/*.test.js",
+    "check:public": "node scripts/check-public-package.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

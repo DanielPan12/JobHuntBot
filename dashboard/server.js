@@ -3,6 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { createCSVStore } = require('./csv-store.js');
 
 const PORT = 8420;
@@ -185,6 +186,14 @@ function createDashboardServer({ root = __dirname, io = fs } = {}) {
       // Backslashes are filesystem separators on Windows; reject them uniformly
       // before path resolution so the same URL has the same boundary on all OSes.
       if (urlPath.includes('\\')) throw problem(403, 'Forbidden');
+      if (urlPath === '/api/dashboard/health') {
+        if (req.method !== 'GET') throw problem(405, 'Method not allowed');
+        return sendJSON(res, 200, { ok: true, app: 'jobhuntbot-dashboard', pid: process.pid,
+          dataRootId: createHash('sha256').update(realRoot).digest('hex') });
+      }
+      if (['/agent.html', '/agent.js', '/agent.css'].includes(urlPath) || urlPath === '/api/agent' || urlPath.startsWith('/api/agent/')) {
+        throw problem(410, '独立交互工作台已停用。请直接与 Codex 或当前 AI 助手对话，查看进度请打开 /dashboard.html');
+      }
       if (Object.hasOwn(routes, urlPath)) {
         if (req.method !== 'POST') throw problem(405, 'Method not allowed');
         if (req.headers.origin && req.headers.origin !== 'http://' + host) throw problem(403, 'Cross-origin writes are not allowed');
@@ -196,6 +205,12 @@ function createDashboardServer({ root = __dirname, io = fs } = {}) {
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') throw problem(405, 'Method not allowed');
       const servedPath = urlPath === '/' ? '/dashboard.html' : urlPath;
+      if (!isWithin(root, path.resolve(root, '.' + servedPath))) throw problem(403, 'Forbidden');
+      // Only explicit dashboard assets/tables are served, even if another file
+      // or a link to private material is placed beside them.
+      const publicNames = new Set(['dashboard.html', 'dashboard-model.js', 'csv-store.js', 'company_categories.json',
+        'job_pool.csv', 'application_log.csv', 'blocker_queue.csv', 'follow_up.csv', 'daily_dashboard.csv', 'resume_rules.csv', 'automation_rules.csv']);
+      if (!publicNames.has(servedPath.slice(1))) throw problem(404, 'Not found');
       const filePath = path.resolve(root, '.' + servedPath);
       if (!isWithin(root, filePath)) throw problem(403, 'Forbidden');
       let realPath, content;
@@ -219,7 +234,7 @@ if (require.main === module) {
   // Keep the established launcher behavior and avoid binding to the local network.
   server.listen(PORT, '127.0.0.1', () => {
     console.log('求职进度仪表盘已启动: http://localhost:' + PORT + '/dashboard.html');
-    console.log('保持这个窗口开着；关掉窗口就会停止服务。按 Ctrl+C 手动停止。');
+    console.log('仅提供进度看板；求职操作请直接与 Codex 或当前 AI 助手对话。');
   });
   server.on('error', error => { console.error('仪表盘启动失败：' + error.message); process.exitCode = 1; });
 }

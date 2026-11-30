@@ -41,7 +41,9 @@ Collect missing facts and custom-answer confirmations throughout the pass, compl
 
 ### Completion Audit Coverage
 
-- Inspect every structured entry after parsing and after saving, grouping checks by module: start/end date controls, institution/company, title/major, descriptions, and project responsibilities. Dates embedded in prose do not fill date controls. Keep the source date precision; ask for an exact date or an authorized placeholder convention if the form requires more precision.
+- Persist newly confirmed facts in the private candidate profile with confirmation date, precision and applicable scope; store reusable wording in the answer bank. Do not promote a company-specific answer or form placeholder to a global fact.
+
+- Inspect every structured entry after parsing and after saving, grouping checks by module: start/end date controls, institution/company, title/major, descriptions, and project responsibilities. Dates embedded in prose do not fill date controls. Keep the source date precision; reuse an applicable authorized placeholder convention if the form needs more precision; otherwise queue the missing date while continuing independent fields.
 - Check all user-required sections and entries, including campus roles, certificate dates, and photos when applicable. Every field must be covered, but does not require an individual tool call.
 - Verify the primary resume is the chosen version, not merely an extra attachment. Re-parsing can overwrite repaired fields, so audit again after replacement.
 - Read saved values and validation messages back. A completeness percentage alone is not proof of completeness; report unresolved fields before requesting final submission approval.
@@ -69,14 +71,17 @@ This is a prioritization rule, not a permanent ban. In Precision mode, a high-va
 
 ## Automation Ladder
 
+Before role selection or entering an application, complete `lead-discovery.md`'s coverage and eligibility gate. During research, keep stable owned-tab identities and verify settled filters, active pages and new job IDs after each navigation. Do not interpret transient empty results as no vacancies or a campus label as satisfaction of experience requirements.
+
 Use the fastest reliable method first, then escalate only when needed:
 
-1. Browser automation / Playwright-style control: best for batch work, normal buttons, form fields, tab cleanup, and repeatable ATS flows.
-2. DOM plus keyboard repair: use Escape, Tab, Enter, arrow keys, and real option selection when dropdowns or overlays misbehave.
-3. Visual or computer-use control: use when the page state matters visually, buttons are covered, dropdowns are custom, uploads are silent, or DOM state and visible state disagree.
-4. Scoped user handoff: queue missing materials, unclear legal answers and local permission failures while completing independent reachable work. Hand off immediately for CAPTCHA, Cloudflare, login/2FA or another gate only when all remaining authorized work is unreachable; do not bypass the control.
+1. Official public data endpoint for read-only discovery: when the site's own frontend exposes a same-origin HTML/JSON search or detail endpoint that requires no login, private token, or account cookie, use it to enumerate and screen postings, then verify representative results against the visible official page and preserve the official posting/apply URL. Never use this path for form submission, state changes, authenticated/private APIs, cookie replay, or bypassing site controls.
+2. Connected browser/computer control: after a quick availability check, prefer it for an existing signed-in session, visual state, custom widgets, and lightweight interaction because it can avoid launching and maintaining a separate automation browser profile.
+3. Playwright-style browser automation: use when connected control is unavailable or less reliable, or when deterministic DOM handling, file upload, repeatable multi-step forms, and tab cleanup are the better fit.
+4. DOM plus keyboard repair: use Escape, Tab, Enter, arrow keys, and real option selection when dropdowns or overlays misbehave.
+5. Visual repair or scoped user handoff: use visual control when DOM state and visible state disagree. Queue missing materials, unclear legal answers and local permission failures while completing independent reachable work. Hand off immediately for CAPTCHA, Cloudflare, login/2FA or another gate only when it blocks all remaining authorized work; do not bypass the control.
 
-Playwright is an implementation detail, not the user-facing concept. Describe it to users as fast browser automation unless they ask for the technical details.
+Choose per site based on observed reliability, not a permanent global replacement. If connected browser control is unavailable, record that check and keep Playwright as the application fallback. Playwright is an implementation detail, not the user-facing concept; describe it to users as browser automation unless they ask for the technical details.
 
 ## The 10 Common Cardpoints
 

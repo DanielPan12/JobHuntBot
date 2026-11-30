@@ -1,5 +1,11 @@
 # JobHuntBot
 
+## 当前版本：对话操作 + 独立看板
+
+求职研究、岗位比较、简历选择、集中补缺和授权都在 Codex 或现有 AI 助手的对话中完成。看板只展示进度、分类、待办和面试日历。Windows 双击 `Start-Dashboard.cmd` 即可打开；旧的 `Start-JobHuntBot.cmd` 兼容转向同一看板。无需额外 Agent 工作台、模型 SDK 或后台投递任务。详见 [对话工作流](references/conversation-workflow.md)。
+
+2026-11-30 同步：保留范围内授权和断点恢复、完善官方来源覆盖及多岗位比较、更新独立看板启动与数据加载失败提示。CSV 采用快照校验与可恢复写入；已投递、被拒和 Offer 分别计数，企业研究汇总不增加投递量。公开包仅包含通用代码、规则和空模板。
+
 **English** below · [中文](#中文说明) 在下方
 
 An agent-led job application workflow and local progress-tracking dashboard. It works with any AI coding agent that can read a file and follow written instructions (Claude Code, Codex CLI, Cursor, etc.) — there's no special integration required, you just point the agent at `SKILL.md` and tell it to follow the workflow. It turns scattered job hunting into a repeatable system: candidate profile, screening rules, resume strategy, application execution, blocker triage, follow-up, and a browser-based dashboard to see it all at a glance.
@@ -14,6 +20,7 @@ references/
   setup-workflow.md             Step-by-step onboarding the agent should follow
   application-playbook.md       Browser/ATS handling playbook (forms, uploads, CAPTCHA, etc.)
   lead-discovery.md             Official-source coverage, role comparison and evidence checks
+  conversation-workflow.md      Decisions, authorization, checkpoints and standalone dashboard
   safety-and-boundaries.md      Privacy, consent, and what should never be automated
 templates/
   candidate_profile.template.json    Your facts: identity, contact, work authorization, targets
@@ -31,6 +38,10 @@ dashboard/                       A ready-to-run local dashboard (same CSV schema
   start-dashboard.bat / .sh     One-click launcher (Windows / macOS-Linux)
   *.csv                          Empty starter data files
 ```
+
+## Current workflow
+
+Use your existing AI assistant conversation for research, comparisons, decisions and authorized form work, with a separate dashboard for progress. No dedicated agent runtime or model SDK is required. The launcher waits for a healthy server and reuses only the same data directory; a conflicting service is reported and left running. Failed data loads show an actionable error and hide stale statistics. See [conversation workflow](references/conversation-workflow.md).
 
 ## Quick Start
 
@@ -67,10 +78,10 @@ dashboard/                       A ready-to-run local dashboard (same CSV schema
 
    This step only needs web search, not the browser automation from step 2 — it's the recommended way to see the workflow work before it touches any real application form.
 
-6. **Open the dashboard** to see progress:
-   - Windows: double-click `dashboard/start-dashboard.bat`
+6. **Open the dashboard** in the private working copy to see progress (Node.js 22 or later; no `npm install` required):
+   - Windows: double-click `Start-Dashboard.cmd` (or `dashboard/start-dashboard.bat`)
    - macOS/Linux: run `dashboard/start-dashboard.sh` (requires [Node.js](https://nodejs.org/) installed; `chmod +x` it once if needed)
-   - This opens `http://localhost:8420/dashboard.html` in your browser. It reads the CSVs in the same folder live — every refresh shows the latest state, no build step, no external server, nothing leaves your machine.
+   - This opens `http://localhost:8420/dashboard.html` in your browser. It reads the CSVs in the same folder live — every refresh shows the latest state, no build step or external dashboard server. Browser applications and your AI assistant may send authorized content to their respective services.
 
 7. **Keep applying with the agent's help**, one company at a time — this is where the browser automation from step 2 actually gets used. It updates `job_pool.csv`, `application_log.csv`, `blocker_queue.csv`, and `follow_up.csv` as it goes, and asks for submission approval only when the current application does not already have it.
 
@@ -161,6 +172,10 @@ dashboard/                       开箱即用的本地进度看板(CSV结构与�
   *.csv                          空白起始数据文件
 ```
 
+### 日常使用方式
+
+研究、比较、选岗、选简历、补缺和提交授权在当前 AI 对话完成，看板只负责展示和记录。启动器会复用同一数据目录的服务；端口已被其他服务或其他工作区占用时直接提示，不会关闭对方进程。数据读取失败时隐藏旧统计并显示错误与重试入口。
+
 ### 快速开始
 
 1. **下载或克隆本仓库**到本地(或者直接把 GitHub 地址发给你的编程 Agent)。
@@ -197,9 +212,9 @@ dashboard/                       开箱即用的本地进度看板(CSV结构与�
    这一步只需要网页搜索,不需要第2步配的浏览器自动化——建议先用这种方式看工作流跑起来是什么样子,再让它真正接触投递表单。
 
 6. **打开进度看板**查看情况:
-   - Windows:双击 `dashboard/start-dashboard.bat`
+   - Windows:双击 `Start-Dashboard.cmd`(或 `dashboard/start-dashboard.bat`)
    - macOS/Linux:运行 `dashboard/start-dashboard.sh`(需要先安装 [Node.js](https://nodejs.org/);如有需要先执行一次 `chmod +x`)
-   - 会在浏览器打开 `http://localhost:8420/dashboard.html`,实时读取同目录下的 CSV——每次刷新都是最新状态,不需要构建、不需要外部服务器,数据也不会离开你的电脑。
+   - 会在浏览器打开 `http://localhost:8420/dashboard.html`,实时读取同目录下的 CSV——每次刷新都是最新状态,不需要构建和外部看板服务器。浏览器网申与 AI 助手仍可能将获准内容发送到各自服务。
 
 7. **在 Agent 的帮助下继续投递**,一次处理一家公司——这一步才会真正用到第2步配的浏览器自动化。它会持续更新 `job_pool.csv`、`application_log.csv`、`blocker_queue.csv`、`follow_up.csv`,尚未取得本次提交授权时才在完整核验后集中请求确认，已有授权不重复索取。
 

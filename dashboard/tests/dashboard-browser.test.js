@@ -61,9 +61,15 @@ test('dashboard renders all gaps, separates role histories, and preserves calend
       browser = await chromium.launch({ channel: process.env.DASHBOARD_BROWSER_CHANNEL || 'msedge', headless: true });
       const page = await browser.newPage({ timezoneId: 'Asia/Shanghai', viewport: { width: 1100, height: 850 } });
       const errors = [];
+      const agentRequests = [];
       page.on('pageerror', error => errors.push(error.message));
+      page.on('request', request => {
+        const pathname = new URL(request.url()).pathname;
+        if (pathname.startsWith('/api/agent/') || /\/agent\.(?:html|js|css)$/.test(pathname)) agentRequests.push(pathname);
+      });
       await page.goto(base + '/dashboard.html');
       await page.locator('#app').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('a[href*="agent.html"]').count(), 0);
       assert.equal(await page.locator('#tile-applied').textContent(), '2');
       assert.equal(await page.locator('#tile-pending').textContent(), '0');
       assert.equal(await page.locator('#tile-actions').textContent(), '3');
@@ -140,10 +146,24 @@ test('dashboard renders all gaps, separates role histories, and preserves calend
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
       assert.deepEqual(errors, []);
 
-      await page.route('**/blocker_queue.csv*', route => route.abort());
-      await page.reload();
+      await page.route('**/blocker_queue.csv*', route => route.fulfill({
+        status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Synthetic data unavailable' }),
+      }));
+      await page.locator('#refresh-btn').click();
       await page.waitForFunction(() => document.querySelector('#connect-title')?.textContent === '读取数据失败');
       assert.equal(await page.locator('#app').isVisible(), false);
+      assert.ok((await page.locator('#connect-warn').innerText()).includes('Start-Dashboard.cmd'));
+      assert.ok((await page.locator('#connect-warn').innerText()).includes('Synthetic data unavailable'));
+      assert.equal(await page.locator('#tile-offers').textContent(), '–');
+      assert.equal(await page.locator('#last-updated').textContent(), '');
+      await page.unroute('**/blocker_queue.csv*');
+      await page.locator('#refresh-btn').click();
+      await page.locator('#app').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#connect-warn').textContent(), '');
+      assert.equal(await page.locator('#tile-offers').textContent(), '2');
+      assert.equal(await page.locator('a[href*="agent.html"]').count(), 0);
+      assert.deepEqual(agentRequests, []);
+      assert.deepEqual(errors, []);
     } finally {
       if (browser) await browser.close();
       if (server) await new Promise(resolve => server.close(resolve));

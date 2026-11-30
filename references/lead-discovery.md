@@ -31,6 +31,8 @@ For each plausible role record exact title, ID, department, location, official U
 
 Present a comparable shortlist: role/ID/team/city/URL, evidence and gaps, preference fit, career/business context, compensation basis, application limits, recommendation and resume. Resolve the role/city/resume choice only if still open. Reuse an approved pairing or explicitly delegated choice without asking again during filling.
 
+The comparison must be visible before the choice: use clickable official detail links and a clearly labeled recommendation order, with a concrete reason for that order. Do not substitute a short options list or collapsed raw data. Keep a same-page portal's observed job identifier when no individual URL exists; state that limitation rather than inventing a deep link. Research previews must remain labeled incomplete until screening is finished. If the user requests reconsideration because the comparison was incomplete, pause downstream work, retain the old choice in history, show the evidence, then wait for the renewed decision.
+
 ## Company categories and application history
 
 - Reuse the company's existing category. For a new company, follow the user's category definitions and store a dated, sourced recommendation in `dashboard/company_categories.json`, using `basis: recommended` for recommendations and `basis: user` for user-confirmed choices (`existing` preserves an established classification). Preserve user choices and distinct subsidiaries; do not mark a recommendation as confirmed or classify every unknown company into one fallback bucket.

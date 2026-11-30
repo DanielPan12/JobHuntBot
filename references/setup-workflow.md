@@ -105,6 +105,8 @@ Collect:
 
 If a high-impact fact is missing, ask before using it.
 
+Use the current AI conversation as the interaction surface. Keep profile facts, answers and decisions in the private workspace; the dashboard is a separate progress view. See `conversation-workflow.md` for launchers, authorization reuse and recovery.
+
 ## 2. Dashboard
 
 The dashboard is the system memory. Use a workbook, Google Sheet, Notion database, or the CSV templates in `templates/dashboard-template/`.

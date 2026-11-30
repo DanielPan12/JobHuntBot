@@ -135,6 +135,22 @@ test('bad JSON, oversized requests and malformed URLs do not take down the serve
   assert.equal((await app.request('/')).status, 200);
 });
 
+test('dashboard mode identifies its data root and cannot expose or run the retired workbench', async t => {
+  const app = await fixture(t);
+  const health = await app.request('/api/dashboard/health');
+  assert.equal(health.status, 200);
+  assert.equal(health.json.app, 'jobhuntbot-dashboard');
+  assert.equal(health.json.pid, process.pid);
+  assert.match(health.json.dataRootId, /^[a-f0-9]{64}$/);
+  assert.ok(!JSON.stringify(health.json).includes(app.root));
+  fs.writeFileSync(path.join(app.root, 'agent.html'), '<h1>Retired workbench</h1>');
+  for (const url of ['/agent.html', '/agent%2ehtml', '/agent.js', '/agent.css', '/api/agent', '/api/agent/health', '/api/agent/runs']) {
+    assert.equal((await app.request(url)).status, 410, url);
+  }
+  assert.equal((await app.request('/api/agent/runs', { method: 'POST', payload: { mode: 'apply' } })).status, 410);
+  assert.equal((await app.request('/')).status, 200);
+});
+
 test('static traversal, symlink escape and cross-origin mutations are rejected', async t => {
   const app = await fixture(t);
   const sibling = path.basename(app.root) + '-outside';
@@ -142,10 +158,11 @@ test('static traversal, symlink escape and cross-origin mutations are rejected',
   assert.equal((await app.request('/..%5c' + sibling + '%5csecret.csv')).status, 403);
   assert.equal((await app.request('/%2e%2e/' + sibling + '/secret.csv')).status, 403);
   fs.symlinkSync(path.dirname(app.root), path.join(app.root, 'outside'), 'junction');
-  assert.equal((await app.request('/outside/' + path.basename(app.root) + '/job_pool.csv')).status, 200);
+  // Nested paths are never dashboard assets, even when a junction resolves back in.
+  assert.equal((await app.request('/outside/' + path.basename(app.root) + '/job_pool.csv')).status, 404);
   assert.equal((await app.request('/outside/secret.csv')).status, 404);
   // A real path outside the root is rejected even when the symlink name is inside it.
-  assert.equal((await app.request('/outside')).status, 403);
+  assert.equal((await app.request('/outside')).status, 404);
   const crossOrigin = await app.request('/api/update-status', { method: 'POST', payload: endJob, headers: { Origin: 'https://example.com' } });
   assert.equal(crossOrigin.status, 403);
   assert.equal((await app.request('/', { headers: { Host: 'attacker.example' } })).status, 403);
